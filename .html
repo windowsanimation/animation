@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Happy Birthday!</title>
+<style>
+  body {
+    margin: 0;
+    background: linear-gradient(135deg, #fceabb, #f8b500);
+    font-family: 'Comic Sans MS', cursive, sans-serif;
+    overflow-x: hidden;
+    text-align: center;
+    color: #5d2a00;
+  }
+  h1 {
+    margin-top: 50px;
+    font-size: 3rem;
+  }
+  .couple {
+    margin: 30px auto;
+    width: 200px;
+    height: 200px;
+    background: url('https://i.imgur.com/1jK0Jql.png') no-repeat center/contain;
+    animation: float 3s ease-in-out infinite;
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-15px); }
+  }
+  .confetti {
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    top: 0;
+    left: 0;
+    z-index: 9999;
+  }
+  .message {
+    font-size: 1.5rem;
+    margin: 20px auto;
+    max-width: 400px;
+  }
+</style>
+</head>
+<body>
+
+  <h1>Happy Birthday, My doreman 🎉❤️</h1>
+  <div class="couple"></div>
+  <p class="message">
+    Wishing you the happiest day filled with love and laughter.<br/>
+    You make every day brighter just by being you.
+  </p>
+  
+  <canvas class="confetti"></canvas>
+
+  <script>
+    // Simple confetti animation
+    const canvas = document.querySelector('.confetti');
+    const ctx = canvas.getContext('2d');
+    let W, H;
+    let confettiParticles = [];
+
+    function randomRange(min, max) {
+      return Math.random() * (max - min) + min;
+    }
+
+    class Confetti {
+      constructor() {
+        this.x = Math.random() * W;
+        this.y = Math.random() * H - H;
+        this.r = randomRange(5, 10);
+        this.d = randomRange(10, 30);
+        this.color = `hsl(${Math.floor(Math.random() * 360)}, 70%, 60%)`;
+        this.tilt = randomRange(-10, 10);
+        this.tiltAngleIncrement = randomRange(0.05, 0.1);
+        this.tiltAngle = 0;
+      }
+      update() {
+        this.y += (Math.cos(this.d) + 3 + this.r / 2) / 2;
+        this.x += Math.sin(this.d);
+        this.tiltAngle += this.tiltAngleIncrement;
+        this.tilt = Math.sin(this.tiltAngle) * 15;
+        if (this.y > H) {
+          this.y = -10;
+          this.x = Math.random() * W;
+        }
+      }
+      draw() {
+        ctx.beginPath();
+        ctx.lineWidth = this.r / 2;
+        ctx.strokeStyle = this.color;
+        ctx.moveTo(this.x + this.tilt + this.r / 2, this.y);
+        ctx.lineTo(this.x + this.tilt, this.y + this.tilt + this.r / 2);
+        ctx.stroke();
+      }
+    }
+
+    function setup() {
+      W = window.innerWidth;
+      H = window.innerHeight;
+      canvas.width = W;
+      canvas.height = H;
+      confettiParticles = [];
+      for(let i = 0; i < 150; i++) {
+        confettiParticles.push(new Confetti());
+      }
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, W, H);
+      confettiParticles.forEach(p => {
+        p.update();
+        p.draw();
+      });
+      requestAnimationFrame(draw);
+    }
+
+    window.addEventListener('resize', setup);
+
+    setup();
+    draw();
+  </script>
+
+</body>
+</html>
